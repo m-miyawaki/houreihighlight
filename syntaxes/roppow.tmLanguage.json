@@ -12,10 +12,13 @@
 			"include": "#kakko_title"
 		},
 		{
-			"include": "#kakko2new2"
+			"include": "#gou"
 		},
 		{
-			"include": "#gou"
+			"include": "#kakko_number"
+		},
+		{
+			"include": "#kakko1"
 		},
 		{
 			"include": "#kagikakko"
@@ -23,58 +26,91 @@
 	],
 	"repository": {
 		"jou": {
-			"patterns": [{
-				"name": "variable.other.object.property.ts.hourei",
-				"match": "^第[一二三四五六七八九十百千〇]+条(の[一二三四五六七八九十百の]+)?[ 　]"
-			}]
+			"patterns": [
+				{
+					"name": "variable.other.object.property.ts.hourei",
+					"match": "^[ \\t　]*第[一二三四五六七八九十百千〇0-9０-９]+条(?:の[一二三四五六七八九十百千〇0-9０-９]+)*(?:(?:、|及び|並びに|から)第[一二三四五六七八九十百千〇0-9０-９]+条(?:の[一二三四五六七八九十百千〇0-9０-９]+)*)*(?:まで)?(?:[ \\t　]|$)"
+				}
+			]
 		},
 		"shou": {
-			"patterns": [{
-				"name": "entity.name.function.ts.hourei",
-				"match": "^[ 　]*(?:第[一二三四五六七八九十百〇]+[編章節款目](の[一二三四五六七八九十百の]+)?[ 　]+[^。 　]+|附[ 　]*則[ 　]*(?:（.+）[ 　]*)?抄?|別[ 　]*表[^。]*)$"
-			}]
+			"patterns": [
+				{
+					"name": "entity.name.function.ts.hourei",
+					"match": "^[ \\t　]*(?:第[一二三四五六七八九十百千〇0-9０-９]+[編章節款目](?:の[一二三四五六七八九十百千〇0-9０-９]+)*(?:(?:から|及び)第[一二三四五六七八九十百千〇0-9０-９]+[編章節款目](?:の[一二三四五六七八九十百千〇0-9０-９]+)*(?:まで)?)?(?:[ \\t　]+[^。]+)?|附[ \\t　]*則[ \\t　]*(?:（.+）[ \\t　]*)?抄?[ \\t　]*|別[ \\t　]*表[^。]*)$"
+				}
+			]
 		},
-			"kakko_title": {
-			"patterns": [{
-				"name": "string.quoted.single.ts.hourei",
-				"match": "^（[^（]+）$"
-			}]
+		"kakko_title": {
+			"patterns": [
+				{
+					"name": "string.quoted.single.ts.hourei",
+					"match": "^（(?![0-9０-９ａ-ｚa-z]+）)[^（]+）$"
+				}
+			]
 		},
 		"gou": {
-			"patterns": [{
-				"name": "keyword.control.ts.hourei",
-				"match": "^[一二三四五六七八九十百千〇イロハニホヘトチ０-９]+(?:の[一二三四五六七八九十百の〇イロハニホヘトチ]+)?[ 　]"
-			}]
-			
+			"patterns": [
+				{
+					"name": "keyword.control.ts.hourei",
+					"match": "^[ \\t　]*(?:[0-9０-９]+(?:(?:、|及び|並びに|から)[0-9０-９]+)*(?:まで)?|[①-⑳]|[一二三四五六七八九十百千〇]+(?:の[一二三四五六七八九十百千〇]+)*(?:(?:、|及び|並びに|から)[一二三四五六七八九十百千〇]+(?:の[一二三四五六七八九十百千〇]+)*)*(?:まで)?|[イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセスン](?:の[一二三四五六七八九十百千〇]+)*(?:(?:、|及び|並びに|から)[イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセスン](?:の[一二三四五六七八九十百千〇]+)*)*(?:まで)?|（(?:[0-9０-９]+|[ivxｉｖｘ]+)）)[ \\t　]"
+				}
+			]
+		},
+		"kakko_number": {
+			"match": "（[0-9０-９a-zａ-ｚ]+）"
+		},
+		"kakko1": {
+			"name": "comment.line.double-slash.ts.hourei",
+			"begin": "（",
+			"end": "）|$",
+			"patterns": [
+				{
+					"include": "#kakko_number"
+				},
+				{
+					"include": "#kagikakko_in_kakko"
+				},
+				{
+					"include": "#kakko2"
+				}
+			]
+		},
+		"kakko2": {
+			"name": "constant.language.ts.hourei",
+			"begin": "（",
+			"end": "）|$",
+			"patterns": [
+				{
+					"include": "#kakko_number"
+				},
+				{
+					"include": "#kagikakko_in_kakko"
+				},
+				{
+					"include": "#kakko1"
+				}
+			]
+		},
+		"kagikakko_in_kakko": {
+			"begin": "「",
+			"end": "」|$",
+			"patterns": [
+				{
+					"include": "#kagikakko_in_kakko"
+				}
+			]
 		},
 		"kagikakko": {
 			"contentName": "constant.language.escape.ts.hourei",
 			"begin": "「",
-			"end":"(」|$)",
-			"patterns" : [{
-				"include": "#kagikakko"}]		
-		},
-		"kakko2new2": {
-				"patterns": [
-						{
-								"begin": "（(?=[^０-９ａ-ｚ])",
-								"end": "((?<=[^０-９ａ-ｚ])）|$)",
-								"name": "comment.line.double-slash.ts.hourei", 
-								"patterns": [
-										{
-											"begin": "（(?=[^０-９ａ-ｚ])",
-												"end": "((?<=[^０-９ａ-ｚ])）|$)",
-												"name": "constant.language.ts.hourei",
-												"patterns":[
-													{
-													"include":"#kakko2new2"
-													}
-													]
-											}
-								]
-						}]
-			}
-		
+			"end": "(」|$)",
+			"patterns": [
+				{
+					"include": "#kagikakko"
+				}
+			]
+		}
 	},
 	"scopeName": "source.ts.hourei"
 }

@@ -1,17 +1,17 @@
 {
     "name": "houreihighlight",
     "displayName": "HoureiHighlight",
-    "description": "法令テキストのハイライト表示",
+    "description": "法令テキストのハイライト表示・アウトライン表示・条文参照のジャンプ",
     "publisher": "miyawaki",
     "repository": {
-		"type": "git",
+        "type": "git",
         "url": "https://github.com/m-miyawaki/houreihighlight.git"
     },
     "bugs": {
         "url": "https://github.com/m-miyawaki/houreihighlight/issues"
     },
     "license": "MIT-0",
-    "version": "2.0.1",
+    "version": "3.0.0",
     "engines": {
         "vscode": "^1.46.0"
     },
@@ -22,16 +22,86 @@
         "法律"
     ],
     "contributes": {
-        "languages": [{
-            "id": "roppow",
-            "aliases": ["Hourei", "roppow"],
-            "extensions": [".rpw"],
-            "configuration": "./language-configuration.json"
-        }],
-        "grammars": [{
-            "language": "roppow",
-            "scopeName": "source.ts.hourei",
-            "path": "./syntaxes/roppow.tmLanguage.json"
-        }]
+        "languages": [
+            {
+                "id": "roppow",
+                "aliases": [
+                    "Hourei",
+                    "roppow"
+                ],
+                "extensions": [
+                    ".rpw"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "roppow",
+                "scopeName": "source.ts.hourei",
+                "path": "./syntaxes/roppow.tmLanguage.json",
+                "tokenTypes": {
+                    "comment": "other",
+                    "string": "other"
+                }
+            }
+        ],
+        "commands": [
+            {
+                "command": "houreihighlight.goToArticle",
+                "title": "条番号を指定して移動",
+                "category": "法令"
+            }
+        ],
+        "menus": {
+            "commandPalette": [
+                {
+                    "command": "houreihighlight.goToArticle",
+                    "when": "editorLangId == roppow"
+                }
+            ]
+        },
+        "configuration": {
+            "title": "HoureiHighlight",
+            "properties": {
+                "houreihighlight.outlineDepth": {
+                    "type": "string",
+                    "enum": [
+                        "見出し",
+                        "条",
+                        "項",
+                        "号",
+                        "すべて"
+                    ],
+                    "enumDescriptions": [
+                        "編・章・節・款・目・附則・別表まで",
+                        "条まで",
+                        "項まで",
+                        "号まで",
+                        "イロハ等の細目まで"
+                    ],
+                    "default": "すべて",
+                    "description": "アウトラインに表示する階層の深さ"
+                }
+            }
+        }
+    },
+    "main": "./src/extension.js",
+    "activationEvents": [
+        "onLanguage:roppow",
+        "onCommand:houreihighlight.goToArticle"
+    ],
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": true
+        },
+        "virtualWorkspaces": true
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
+    "devDependencies": {
+        "vscode-oniguruma": "^2.0.1",
+        "vscode-textmate": "^9.2.0"
     }
 }
