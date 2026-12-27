@@ -2,6 +2,7 @@
 const vscode = require('vscode');
 const { parse, ancestor, nodeName } = require('./parser');
 const { findReferences, lookup } = require('./references');
+const updates = require('./updates');
 
 const SELECTOR = { language: 'roppow' };
 const HOVER_LIMIT = 3000;
@@ -173,6 +174,7 @@ async function goToArticle() {
 }
 
 function activate(context) {
+    updates.activate(context);
     context.subscriptions.push(
         vscode.languages.registerDocumentSymbolProvider(SELECTOR, symbolProvider, { label: '法令' }),
         vscode.languages.registerFoldingRangeProvider(SELECTOR, foldingProvider),

@@ -13,7 +13,8 @@ const reArticle = new RegExp(`^${WS}*(${JOU}(?:${JOIN}${JOU})*(?:まで)?)(?:${W
 const reHeading = new RegExp(`^${WS}*(第${NUM}([編章節款目])(?:の${NUM})*(?:(?:から|及び)第${NUM}[編章節款目](?:の${NUM})*(?:まで)?)?)(?:${WS}+([^。]*?))?${WS}*$`);
 const reSuppl = new RegExp(`^${WS}*附${WS}*則(${WS}*（.+）)?${WS}*(抄)?${WS}*$`);
 const reTable = new RegExp(`^${WS}*別${WS}*表(第?${NUM}(?:の${NUM})*)?((?:${WS}*（[^。]*）|${WS}+[^。]*)?)$`);
-const reToc = new RegExp(`^${WS}*目${WS}*次${WS}*$`);
+// 「…に関する法律目次」のように、題名と続いているものもある
+const reToc = new RegExp(`^${WS}*(?:[^。、]{0,80}[^。、項])?目${WS}*次${WS}*$`);
 const rePara = new RegExp(`^${WS}*(${ANUM}(?:${JOIN}${ANUM})*(?:まで)?|[①-⑳])${WS}+`);
 const KGOU = `${KNUM}(?:の${KNUM})*`;
 const reItem = new RegExp(`^${WS}*(${KGOU}(?:${JOIN}${KGOU})*(?:まで)?)${WS}+`);
@@ -120,6 +121,15 @@ function parse(lines) {
     const tables = [];
     const owner = new Array(lines.length);
     const labels = lines.map(classify);
+    // 読替表などのセルに「第五十九条」とだけ書かれた行は、条の始まりではない。
+    // 条番号だけの行は、次の行が「１　…」のときだけ条とみなす
+    labels.forEach((c, i) => {
+        if (!c || c.type !== 'article' || lines[i].slice(c.textStart).trim()) return;
+        let j = i + 1;
+        while (j < lines.length && !lines[j].trim()) j++;
+        const next = labels[j];
+        if (!(next && next.type === 'para' && covers(next, [1]))) labels[i] = null;
+    });
     const stack = [root];
     let caption = null;
     let toc = null; // 目次の解析中は { first }

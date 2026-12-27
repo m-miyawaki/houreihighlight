@@ -95,6 +95,13 @@ test('範囲で削除された条・附則・別表', () => {
     assert.deepStrictEqual(at('第一条　第二条の規定'), ['附則第二条→附則第二条']);
 });
 
+test('題名と続いた目次、表のセルの条番号を誤認しない', () => {
+    const d = parse('試験の確保に関する法律目次\n第一章　総則（第一条）\n附則\n第一章　総則\n第一条　甲\n第五十九条\n裁判所\n第二条\n１　乙\n２　丙\n附　則\n第一条　丁'.split('\n'));
+    assert.deepStrictEqual(d.main.articles.map(a => a.label), ['第一条', '第二条']);
+    assert.strictEqual(d.main.articles[1].children.length, 2);
+    assert.strictEqual(d.supplements.length, 1);
+});
+
 test('条番号の入力', () => {
     const go = s => { const n = lookup(doc, s); return n && nodeName(n); };
     assert.strictEqual(go('2'), '第二条');
